@@ -1674,6 +1674,19 @@ class AssetManager:
                 if mode == "object_description":
                     sam3d_config["object_description"] = config.description
 
+            # Prepare Tripo3D config if backend is tripo3d.
+            tripo3d_config = None
+            if backend == "tripo3d":
+                tripo3d_cfg = self.cfg.asset_manager.get("tripo3d", {})
+                tripo3d_config = {
+                    "model_version": tripo3d_cfg.get(
+                        "model_version", "v2.0-20240919"
+                    ),
+                    "texture": tripo3d_cfg.get("texture", True),
+                    "pbr": tripo3d_cfg.get("pbr", True),
+                    "timeout_s": tripo3d_cfg.get("timeout_s", 600),
+                }
+
             geometry_request = GeometryGenerationServerRequest(
                 image_path=str(config.image_path),
                 output_dir=str(self.geometry_dir),
@@ -1682,6 +1695,7 @@ class AssetManager:
                 output_filename=expected_filename,
                 backend=backend,
                 sam3d_config=sam3d_config,
+                tripo3d_config=tripo3d_config,
                 scene_id=request.scene_id,
             )
             geometry_requests.append(geometry_request)

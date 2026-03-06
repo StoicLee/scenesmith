@@ -110,7 +110,7 @@ class GeometryGenerationServer:
         if not is_port_available(host, port):
             raise ValueError(f"Port {port} is not available on {host}")
 
-        if backend not in ["hunyuan3d", "sam3d"]:
+        if backend not in ["hunyuan3d", "sam3d", "tripo3d"]:
             raise ValueError(f"Unknown backend: {backend}")
 
         if backend == "sam3d" and sam3d_config is None:

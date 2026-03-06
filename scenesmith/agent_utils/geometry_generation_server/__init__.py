@@ -1,11 +1,14 @@
 """Geometry generation server components.
 
 This module contains the complete geometry generation server implementation,
-including server infrastructure and both Hunyuan3D and SAM3D backends.
+including server infrastructure and Hunyuan3D, SAM3D, and Tripo3D backends.
 
 For multi-GPU support, the server automatically detects available GPUs and
 spawns one worker process per GPU. Use CUDA_VISIBLE_DEVICES to control which
 GPUs are used.
+
+The Tripo3D backend uses a cloud API and requires no local GPU resources.
+Set the TRIPO_API_KEY environment variable to use it.
 
 IMPORTANT: The server-related imports (GeometryGenerationServer, GeometryGenerationClient)
 do NOT initialize CUDA. CUDA-dependent imports (generate_geometry_from_image, pipeline
@@ -45,6 +48,11 @@ def __getattr__(name: str):
 
         return SAM3DPipelineManager
 
+    if name == "generate_with_tripo3d":
+        from .tripo3d_client import generate_with_tripo3d
+
+        return generate_with_tripo3d
+
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -58,4 +66,6 @@ __all__ = [
     "generate_geometry_from_image",
     "Hunyuan3DPipelineManager",
     "SAM3DPipelineManager",
+    # Tripo3D (no CUDA needed).
+    "generate_with_tripo3d",
 ]

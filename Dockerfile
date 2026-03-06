@@ -72,8 +72,9 @@ COPY scripts/install_sam3d_docker.sh scripts/install_sam3d_docker.sh
 # Disable uv project config to avoid hitting the Blender PyPI index
 # (from pyproject.toml) which rate-limits during Docker builds.
 # Set TORCH_CUDA_ARCH_LIST since no GPU is available during build.
-# Covers Ampere (A100, A10), Ada Lovelace (L40S, RTX 4090), Hopper (H100).
-RUN UV_NO_CONFIG=1 TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0" \
+# Covers Ampere (A100, A10), Ada Lovelace (L40S, RTX 4090), Hopper (H100),
+# Blackwell (RTX 5060 Ti, RTX 5070, RTX 5080, RTX 5090).
+RUN UV_NO_CONFIG=1 TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0;12.0" \
     bash scripts/install_sam3d_docker.sh
 
 # =============================================================================

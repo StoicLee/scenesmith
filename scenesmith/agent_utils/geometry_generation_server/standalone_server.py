@@ -60,9 +60,11 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--backend",
         type=str,
-        choices=["hunyuan3d", "sam3d"],
+        choices=["hunyuan3d", "sam3d", "tripo3d"],
         default="hunyuan3d",
-        help="Which 3D generation backend to use (default: %(default)s).",
+        help="Which 3D generation backend to use (default: %(default)s). "
+        "The 'tripo3d' backend uses the Tripo3D cloud API and requires no local GPU. "
+        "Set TRIPO_API_KEY environment variable when using tripo3d.",
     )
     parser.add_argument(
         "--sam3-checkpoint",

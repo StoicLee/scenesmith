@@ -36,7 +36,7 @@ class GeometryGenerationServerRequest:
     generated from prompt."""
 
     backend: str = "hunyuan3d"
-    """3D generation backend to use. Either "hunyuan3d" or "sam3d"."""
+    """3D generation backend to use. One of "hunyuan3d", "sam3d", or "tripo3d"."""
 
     sam3d_config: dict | None = None
     """Configuration for SAM3D backend. Required if backend="sam3d". Should contain:
@@ -45,6 +45,14 @@ class GeometryGenerationServerRequest:
     - mode (str): Segmentation mode ("foreground" or "object_description")
     - object_description (str | None): Object description (if mode="object_description")
     - threshold (float): Confidence threshold for mask generation
+    """
+
+    tripo3d_config: dict | None = None
+    """Configuration for Tripo3D backend. Optional when backend="tripo3d". May contain:
+    - model_version (str): Model version (default: "v2.0-20240919")
+    - texture (bool): Generate textures (default: True)
+    - pbr (bool): Generate PBR materials (default: True)
+    - timeout_s (float): Max wait time in seconds (default: 600)
     """
 
     scene_id: str | None = None
