@@ -1337,6 +1337,11 @@ class IndoorSceneGenerationExperiment(BaseExperiment):
                 "sam3d_checkpoint": str(sam3d_cfg.sam3d_checkpoint),
             }
 
+        if backend == "tripo3d":
+            console_logger.info(
+                "Using Tripo3D cloud API backend (no local GPU required for 3D gen)"
+            )
+
         console_logger.info(
             f"Starting geometry generation server ({backend}) on "
             f"{server_config.host}:{server_config.port}"

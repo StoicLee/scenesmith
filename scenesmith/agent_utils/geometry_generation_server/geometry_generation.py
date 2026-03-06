@@ -26,6 +26,9 @@ from scenesmith.agent_utils.geometry_generation_server.hunyuan3d_pipeline_manage
 from scenesmith.agent_utils.geometry_generation_server.sam3d_pipeline_manager import (
     generate_with_sam3d,
 )
+from scenesmith.agent_utils.geometry_generation_server.tripo3d_client import (
+    generate_with_tripo3d,
+)
 
 console_logger = logging.getLogger(__name__)
 
@@ -36,15 +39,16 @@ def generate_geometry_from_image(
     debug_folder: Path | None = None,
     use_mini: bool = False,
     use_pipeline_caching: bool = True,
-    backend: Literal["hunyuan3d", "sam3d"] = "hunyuan3d",
+    backend: Literal["hunyuan3d", "sam3d", "tripo3d"] = "hunyuan3d",
     sam3d_config: dict | None = None,
+    tripo3d_config: dict | None = None,
 ) -> None:
     """Generate 3D geometry with texture from a 2D image.
 
     Args:
         image_path (Path): Path to the input image file. The image will be converted to
             RGBA format internally for automatic background removal (Hunyuan3D) or RGB
-            format for segmentation (SAM3D).
+            format for segmentation (SAM3D). For Tripo3D, the image is uploaded as-is.
         output_path (Path): Path where the generated 3D mesh will be saved. The output
             format depends on the file extension (e.g., .glb, .obj). GLB is recommended.
         debug_folder (Path | None): Path to the folder where the debug images will be
@@ -54,8 +58,8 @@ def generate_geometry_from_image(
             backend. Defaults to False.
         use_pipeline_caching (bool): Whether to cache pipelines for faster subsequent
             generations.
-        backend (Literal["hunyuan3d", "sam3d"]): Which 3D generation backend to use.
-            Defaults to "hunyuan3d".
+        backend (Literal["hunyuan3d", "sam3d", "tripo3d"]): Which 3D generation backend
+            to use. Defaults to "hunyuan3d".
         sam3d_config (dict | None): Configuration for SAM3D backend. Required if
             backend="sam3d". Should contain:
             - sam3_checkpoint (Path): Path to SAM3 checkpoint
@@ -64,6 +68,12 @@ def generate_geometry_from_image(
             - object_description (str | None): Object description (required if
               mode="object_description")
             - threshold (float): Confidence threshold for mask generation
+        tripo3d_config (dict | None): Configuration for Tripo3D backend. Optional.
+            Supported keys:
+            - model_version (str): Model version (default: "v2.0-20240919")
+            - texture (bool): Generate textures (default: True)
+            - pbr (bool): Generate PBR materials (default: True)
+            - timeout_s (float): Max wait time in seconds (default: 600)
     """
     if backend == "hunyuan3d":
         _generate_with_hunyuan3d(
@@ -86,6 +96,16 @@ def generate_geometry_from_image(
             threshold=sam3d_config.get("threshold", 0.5),
             debug_folder=debug_folder,
             use_pipeline_caching=use_pipeline_caching,
+        )
+    elif backend == "tripo3d":
+        cfg = tripo3d_config or {}
+        generate_with_tripo3d(
+            image_path=image_path,
+            output_path=output_path,
+            model_version=cfg.get("model_version", "v2.0-20240919"),
+            texture=cfg.get("texture", True),
+            pbr=cfg.get("pbr", True),
+            timeout_s=cfg.get("timeout_s", 600.0),
         )
     else:
         raise ValueError(f"Unknown backend: {backend}")

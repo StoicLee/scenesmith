@@ -186,6 +186,37 @@ Higher-quality asset generation but requires 32GB GPU memory.
      backend: "sam3d"
    ```
 
+#### Tripo3D Backend (Cloud API — No Local GPU Required)
+
+The Tripo3D backend offloads 3D asset generation to the [Tripo3D cloud API](https://www.tripo3d.ai/api).
+This is ideal when running on consumer GPUs with limited VRAM (e.g., RTX 5060 Ti with 16GB), as no local GPU memory is needed for 3D model generation.
+
+The remaining pipeline components (Blender rendering, physics simulation) run on CPU or
+require minimal GPU resources and work fine on consumer hardware.
+
+1. **Get a Tripo3D API key** at [platform.tripo3d.ai](https://platform.tripo3d.ai/).
+   API keys start with `tsk_`. Pricing is approximately $0.20–$0.40 per generated asset.
+
+2. **Set the API key**:
+   ```sh
+   export TRIPO_API_KEY="tsk_your_api_key_here"
+   ```
+
+3. **Enable Tripo3D in configuration**:
+   ```yaml
+   # In your agent config files (furniture_agent, manipuland_agent)
+   asset_manager:
+     backend: "tripo3d"
+     # Optional: customize Tripo3D settings
+     tripo3d:
+       model_version: "v2.0-20240919"  # or "v2.5" for faster/cheaper
+       texture: true
+       pbr: true
+       timeout_s: 600
+   ```
+
+4. **No additional installation required** — the backend uses HTTP API calls.
+
 ### Environment Variables
 
 Set the following environment variables. These are required for both local and
@@ -194,6 +225,10 @@ Docker usage (Docker Compose forwards them from the host).
 ```sh
 # Required: OpenAI API key for GPT-5 agents and default image generation
 export OPENAI_API_KEY="your-openai-key"
+
+# Optional: Tripo3D API key for cloud-based 3D asset generation
+# Required when using backend: "tripo3d"
+export TRIPO_API_KEY="tsk_your-tripo-key"
 
 # Optional: Google API key for Gemini image generation backend
 # Only required if using image_generation.backend: "gemini" in config
@@ -562,6 +597,8 @@ Set the scene prompts in `experiment.prompts` (`configurations/experiment/base_e
 Set `floor_plan_agent.mode="house"` for house scenes and `floor_plan_agent.mode="room"` for single room scenes.
 
 Note that you will need >=24GB of GPU memory for Hunyuan3D asset generation and >=32GB for SAM3D asset generation. The material and articulated retrieval servers require additional GPU memory when enabled. Hence, we recommend >=45GB of GPU memory to run the full pipeline as documented in the research paper. All code was tested with an L40S GPU.
+
+**Low-VRAM alternative**: The Tripo3D backend offloads 3D generation to a cloud API and requires no local GPU memory for asset generation. This allows running SceneSmith on consumer GPUs like the RTX 5060 Ti (16GB). Set `asset_manager.backend: "tripo3d"` and the `TRIPO_API_KEY` environment variable. See the [Tripo3D Backend](#tripo3d-backend-cloud-api--no-local-gpu-required) section for details.
 
 ### Multi-GPU Support
 

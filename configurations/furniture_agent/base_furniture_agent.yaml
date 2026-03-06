@@ -110,6 +110,18 @@ asset_manager:
           default_roughness: 128  # 0-255 grayscale for PBR roughness map
           texture_scale: 0.5  # Meters per tile for tileable textures
 
+  # Tripo3D cloud API backend configuration (only used when backend="tripo3d").
+  # Requires TRIPO_API_KEY environment variable. No local GPU needed for 3D generation.
+  tripo3d:
+    # Model version: "v2.0-20240919" (accurate, PBR), "v2.5" (balanced)
+    model_version: "v2.0-20240919"
+    # Generate textures on the model
+    texture: true
+    # Generate PBR (physically-based rendering) materials
+    pbr: true
+    # Maximum wait time per asset (seconds)
+    timeout_s: 600
+
   # SAM3D backend configuration (only used when backend="sam3d")
   sam3d:
     # Path to SAM3 model checkpoint

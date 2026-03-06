@@ -278,7 +278,7 @@ def _preload_pipeline(backend: str, use_mini: bool, sam3d_config: dict | None) -
     """Preload the generation pipeline to eliminate first-request latency.
 
     Args:
-        backend: Generation backend ("hunyuan3d" or "sam3d").
+        backend: Generation backend ("hunyuan3d", "sam3d", or "tripo3d").
         use_mini: Whether to use mini model variant.
         sam3d_config: Configuration for SAM3D backend.
     """
@@ -301,6 +301,18 @@ def _preload_pipeline(backend: str, use_mini: bool, sam3d_config: dict | None) -
         sam3d_checkpoint = Path(sam3d_config["sam3d_checkpoint"])
         SAM3DPipelineManager.get_pipelines(
             sam3_checkpoint=sam3_checkpoint, sam3d_checkpoint=sam3d_checkpoint
+        )
+
+    elif backend == "tripo3d":
+        # Tripo3D is a cloud API -- no local pipeline to preload.
+        # Validate that the API key is configured so failures surface early.
+        from scenesmith.agent_utils.geometry_generation_server.tripo3d_client import (
+            _get_api_key,
+        )
+
+        _get_api_key()
+        logging.getLogger(__name__).info(
+            "Tripo3D backend: API key validated (no local pipeline to preload)"
         )
 
 
@@ -354,6 +366,7 @@ def _process_request(
         use_pipeline_caching=True,
         backend=request.backend,
         sam3d_config=processed_sam3d_config,
+        tripo3d_config=request.tripo3d_config,
     )
 
     return GeometryGenerationServerResponse(geometry_path=str(output_path))
